@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <title>Random Projects Browser</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #121620;
+      --card: #161b26;
+      --btn: #181c26;
+      --btn-hover: #222836;
+      --border: #2b3244;
+      --text: #f3f6fc;
+      --muted: #9fb0cc;
+      --incognito: #6d28d9;
+      --lockdown: #b45309;
+      --win-blue: #0078d4;
+      --win-blue-hover: #106ebe;
+      --ok: #16a34a;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6fa;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --btn: #e9eef7;
+      --btn-hover: #dce4f2;
+      --border: #c7d2e5;
+      --text: #111827;
+      --muted: #4b5563;
+      --incognito: #5b21b6;
+      --lockdown: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    body.incognito-active {
+      border-bottom: 2px solid var(--incognito);
+    }
+    .bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      background: var(--btn);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    button:hover { background: var(--btn-hover); }
+    button.active-incognito {
+      background: var(--incognito);
+      color: #ffffff;
+      border-color: var(--incognito);
+    }
+    button.active-lockdown {
+      background: var(--lockdown);
+      color: #ffffff;
+      border-color: var(--lockdown);
+    }
+    button.primary {
+      background: var(--win-blue);
+      color: #ffffff;
+      border-color: var(--win-blue);
+    }
+    button.primary:hover {
+      background: var(--win-blue-hover);
+    }
+    input, select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    #urlInput {
+      flex: 1;
+      min-width: 140px;
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 12px;
+    }
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badges {
+      display: flex;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+    }
+    .pill.webgl {
+      color: #38bdf8;
+      border-color: #0284c7;
+    }
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 92px 0 0 0;
+      background: rgba(8, 10, 15, 0.88);
+      padding: 24px;
+      overflow-y: auto;
+      z-index: 50;
+    }
+    .overlay.open {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .dialog {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .win-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .computer-icon-wrap {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hand-badge {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--win-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    .dialog h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .dialog p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .token-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      word-break: break-all;
+    }
+    .verified-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .verified-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 13px;
+    }
+    .verified-tag {
+      color: var(--ok);
+      font-weight: 600;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="backBtn" type="button">Back</button>
+    <button id="fwdBtn" type="button">Forward</button>
+    <button id="reloadBtn" type="button">Reload</button>
+    <input id="urlInput" type="text" placeholder="Enter URL or Settings://PERMISSIONS/ACCESS-TO-YOUR-COMPUTER" />
+    <button id="goBtn" type="button">Go</button>
+    <button id="lockdownBtn" type="button">Lockdown</button>
+    <button id="incognitoBtn" type="button">Incognito</button>
+    <button id="themeBtn" type="button">Light Mode</button>
+    <button id="settingsBtn" type="button">Settings</button>
+  </div>
+
+  <div class="status-row">
+    <div id="statusText" class="status">Ready</div>
+    <div class="badges">
+      <span class="pill webgl">WebGL Active</span>
+      <span class="pill">Chromium UA</span>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div id="computerAccessPanel" class="dialog" style="display:none;">
+      <div class="win-header">
+        <div class="computer-icon-wrap" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8M12 17v4"></path>
+          </svg>
+          <div class="hand-badge" title="AI Computer Control Permission">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff">
+              <path d="M9 11V4a1.5 1.5 0 0 1 3 0v5h1V3.5a1.5 1.5 0 0 1 3 0V9h1V5.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-2.5a5.5 5.5 0 0 1-4.8-2.8L5.2 12.7a1.5 1.5 0 0 1 2.5-1.6L9 12.5V11z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h2>Allow AI to access your computer?</h2>
+          <div style="font-size:12px;color:var(--muted);">Settings://PERMISSIONS/ACCESS-TO-YOUR-COMPUTER</div>
+        </div>
+      </div>
+
+      <p>
+        This site or assistant is requesting permission to view your screen, move the cursor, and interact with windows on your computer. Only allow this for trusted sessions.
+      </p>
+
+      <div class="dialog-actions">
+        <button id="denyComputerBtn" type="button">Deny</button>
+        <button id="allowComputerBtn" class="primary" type="button">Allow Once</button>
+      </div>
+    </div>
+
+    <div id="myWebsitesPanel" class="dialog" style="display:none;">
+      <div class="win-header" style="justify-content:space-between;">
+        <div>
+          <h2>Settings &rarr; Developer options &rarr; My websites</h2>
+          <div style="font-size:12px;color:var(--muted);">Verify domain ownership to mark sites as yours</div>
+        </div>
+        <button id="openComputerPromptBtn" type="button">Computer Access</button>
+      </div>
+
+      <div class="field-group">
+        <label for="domainInput" style="font-size:12px;color:var(--muted);">Website Domain</label>
+        <input id="domainInput" type="text" placeholder="example.com" />
+      </div>
+
+      <div class="field-group">
+        <label for="verifyMethod" style="font-size:12px;color:var(--muted);">Verification Method</label>
+        <select id="verifyMethod">
+          <option value="meta">HTML meta tag</option>
+          <option value="dns">DNS TXT record</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <span style="font-size:12px;color:var(--muted);">Verification Snippet</span>
+        <div id="tokenPreview" class="token-box">&lt;meta name="rp-site-verification" content="rp-verify-849201" /&gt;</div>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="closeOverlayBtn" type="button">Close</button>
+        <button id="verifySiteBtn" class="primary" type="button">Verify Ownership</button>
+      </div>
+
+      <div id="verifiedList" class="verified-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const htmlEl = document.documentElement;
+    const urlInput = document.getElementById('urlInput');
+    const statusText = document.getElementById('statusText');
+    const incognitoBtn = document.getElementById('incognitoBtn');
+    const lockdownBtn = document.getElementById('lockdownBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const overlay = document.getElementById('overlay');
+    const computerAccessPanel = document.getElementById('computerAccessPanel');
+    const myWebsitesPanel = document.getElementById('myWebsitesPanel');
+    const verifyMethod = document.getElementById('verifyMethod');
+    const tokenPreview = document.getElementById('tokenPreview');
+    const domainInput = document.getElementById('domainInput');
+    const verifiedList = document.getElementById('verifiedList');
+
+    let currentTheme = 'dark';
+    const verificationToken = 'rp-verify-' + Math.floor(100000 + Math.random() * 900000);
+
+    function updateTokenPreview() {
+      if (verifyMethod.value === 'dns') {
+        tokenPreview.textContent = `TXT @ "${verificationToken}"`;
+      } else {
+        tokenPreview.textContent = `<meta name="rp-site-verification" content="${verificationToken}" />`;
+      }
+    }
+    updateTokenPreview();
+    verifyMethod.addEventListener('change', updateTokenPreview);
+
+    function openOverlay(panelName) {
+      overlay.classList.add('open');
+      computerAccessPanel.style.display = panelName === 'computer-access' ? 'block' : 'none';
+      myWebsitesPanel.style.display = panelName === 'my-websites' ? 'block' : 'none';
+      window.browserAPI.setOverlayOpen(true);
+    }
+
+    function closeOverlay() {
+      overlay.classList.remove('open');
+      computerAccessPanel.style.display = 'none';
+      myWebsitesPanel.style.display = 'none';
+      window.browserAPI.setOverlayOpen(false);
+    }
+
+    function go() {
+      closeOverlay();
+      window.browserAPI.navigate(urlInput.value);
+    }
+
+    document.getElementById('goBtn').addEventListener('click', go);
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') go();
+    });
+    document.getElementById('backBtn').addEventListener('click', () => { closeOverlay(); window.browserAPI.goBack(); });
+    document.getElementById('fwdBtn').addEventListener('click', () => { closeOverlay(); window.browserAPI.goForward(); });
+    document.getElementById('reloadBtn').addEventListener('click', () => { closeOverlay(); window.browserAPI.reload(); });
+    document.getElementById('lockdownBtn').addEventListener('click', () => window.browserAPI.toggleLockdown());
+    document.getElementById('incognitoBtn').addEventListener('click', () => window.browserAPI.toggleIncognito());
+    document.getElementById('settingsBtn').addEventListener('click', () => openOverlay('my-websites'));
+    document.getElementById('openComputerPromptBtn').addEventListener('click', () => openOverlay('computer-access'));
+    document.getElementById('closeOverlayBtn').addEventListener('click', closeOverlay);
+
+    document.getElementById('denyComputerBtn').addEventListener('click', () => {
+      statusText.textContent = 'Computer access denied.';
+      closeOverlay();
+    });
+
+    document.getElementById('allowComputerBtn').addEventListener('click', () => {
+      statusText.textContent = 'Computer access allowed for this session.';
+      closeOverlay();
+    });
+
+    document.getElementById('verifySiteBtn').addEventListener('click', () => {
+      window.browserAPI.verifyWebsite({
+        domain: domainInput.value,
+        method: verifyMethod.value,
+        token: verificationToken
+      });
+      domainInput.value = '';
+    });
+
+    themeBtn.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', currentTheme);
+      themeBtn.textContent = currentTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+      window.browserAPI.setTheme(currentTheme);
+    });
+
+    window.browserAPI.onOpenPanel((panel) => openOverlay(panel));
+
+    window.browserAPI.onStatus((data) => {
+      if (data.type === 'url') {
+        urlInput.value = data.url;
+        statusText.textContent = `Loaded: ${data.url}`;
+      } else if (data.type === 'incognito') {
+        incognitoBtn.classList.toggle('active-incognito', Boolean(data.incognito));
+        document.body.classList.toggle('incognito-active', Boolean(data.incognito));
+        statusText.textContent = data.message;
+      } else if (data.type === 'lockdown') {
+        lockdownBtn.classList.toggle('active-lockdown', Boolean(data.lockdown));
+        statusText.textContent = data.message;
+      } else {
+        statusText.textContent = data.message;
+      }
+    });
+
+    window.browserAPI.onState((state) => {
+      lockdownBtn.classList.toggle('active-lockdown', Boolean(state.lockdown));
+      incognitoBtn.classList.toggle('active-incognito', Boolean(state.incognito));
+      document.body.classList.toggle('incognito-active', Boolean(state.incognito));
+
+      verifiedList.innerHTML = '';
+      (state.verifiedWebsites || []).forEach((site) => {
+        const row = document.createElement('div');
+        row.className = 'verified-item';
+        row.innerHTML = `<span><strong>${site.domain}</strong> (${site.method})</span><span class="verified-tag">Owned &amp; Verified</span>`;
+        verifiedList.appendChild(row);
+      });
+    });
+  </script>
+</body>
+</html>
