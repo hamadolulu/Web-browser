@@ -1,7 +1,7 @@
 
 ## Feedback & Support
 
-🐛 Found a bug or glitch? Let us know by creating an issue or filling out our Google Form:
+🐛 Found a bug or glitch? Let us know by commenting on this issue : https://github.com/hamadolulu/Web-browser/issues/1 or filling out our Google Form:
 
 https://docs.google.com/forms/d/e/1FAIpQLSeseenuhs7PiYa0O2Ir75mX24B6m7T2\_Bqm21otPJgCueFpNQ/viewform
 
