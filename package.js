@@ -1,5 +1,5 @@
 {
-  "name": "random-projects-web-browser",
+  "name": web-browser",
   "version": "1.0.0",
   "description": "Chromium-based browser by random projects.",
   "main": "main.js",
