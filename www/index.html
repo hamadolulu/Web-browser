@@ -1,433 +1,276 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
   <title>Random Projects Browser</title>
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0b0d12;
       --panel: #121620;
-      --card: #161b26;
-      --btn: #181c26;
-      --btn-hover: #222836;
+      --tab: #161b26;
+      --button: #181c26;
+      --button-hover: #222836;
       --border: #2b3244;
       --text: #f3f6fc;
       --muted: #9fb0cc;
-      --incognito: #6d28d9;
-      --lockdown: #b45309;
-      --win-blue: #0078d4;
-      --win-blue-hover: #106ebe;
-      --ok: #16a34a;
+      --accent: #1687e8;
     }
     html[data-theme="light"] {
+      color-scheme: light;
       --bg: #f4f6fa;
-      --panel: #ffffff;
-      --card: #ffffff;
-      --btn: #e9eef7;
-      --btn-hover: #dce4f2;
+      --panel: #fff;
+      --tab: #fff;
+      --button: #e9eef7;
+      --button-hover: #dce4f2;
       --border: #c7d2e5;
       --text: #111827;
       --muted: #4b5563;
-      --incognito: #5b21b6;
-      --lockdown: #b45309;
+      --accent: #0876d1;
     }
     * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
     body {
-      margin: 0;
-      padding: 12px 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    }
-    body.incognito-active {
-      border-bottom: 2px solid var(--incognito);
-    }
-    .bar {
       display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    button {
-      background: var(--btn);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      cursor: pointer;
-      white-space: nowrap;
-      font-size: 13px;
-    }
-    button:hover { background: var(--btn-hover); }
-    button.active-incognito {
-      background: var(--incognito);
-      color: #ffffff;
-      border-color: var(--incognito);
-    }
-    button.active-lockdown {
-      background: var(--lockdown);
-      color: #ffffff;
-      border-color: var(--lockdown);
-    }
-    button.primary {
-      background: var(--win-blue);
-      color: #ffffff;
-      border-color: var(--win-blue);
-    }
-    button.primary:hover {
-      background: var(--win-blue-hover);
-    }
-    input, select {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-    }
-    #urlInput {
-      flex: 1;
-      min-width: 140px;
-    }
-    .status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      gap: 12px;
-    }
-    .status {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
+      flex-direction: column;
       overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .badges {
-      display: flex;
-      gap: 6px;
-      font-size: 11px;
-    }
-    .pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
-    }
-    .pill.webgl {
-      color: #38bdf8;
-      border-color: #0284c7;
-    }
-    .overlay {
-      display: none;
-      position: fixed;
-      inset: 92px 0 0 0;
-      background: rgba(8, 10, 15, 0.88);
-      padding: 24px;
-      overflow-y: auto;
-      z-index: 50;
-    }
-    .overlay.open {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-    }
-    .dialog {
-      width: 100%;
-      max-width: 580px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .win-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .computer-icon-wrap {
-      position: relative;
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hand-badge {
-      position: absolute;
-      right: -4px;
-      bottom: -4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
-      background: var(--win-blue);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-    }
-    .dialog h2 {
-      margin: 0;
-      font-size: 18px;
-    }
-    .dialog p {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .dialog-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 18px;
-    }
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .token-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
       background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding-top: env(safe-area-inset-top);
+    }
+    header { flex: 0 0 auto; padding: 8px 10px 0; }
+    .toolbar { display: flex; align-items: center; gap: 6px; }
+    button, input {
+      min-height: 40px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      word-break: break-all;
+      border-radius: 9px;
+      background: var(--button);
+      color: var(--text);
+      font: inherit;
     }
-    .verified-list {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .verified-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      font-size: 13px;
-    }
-    .verified-tag {
-      color: var(--ok);
-      font-weight: 600;
-      font-size: 12px;
+    button { padding: 0 11px; cursor: pointer; white-space: nowrap; }
+    button:hover { background: var(--button-hover); }
+    button:disabled { cursor: default; opacity: .45; }
+    #addressForm { display: flex; flex: 1; min-width: 90px; gap: 6px; }
+    #addressInput { width: 100%; min-width: 0; padding: 0 12px; background: var(--panel); }
+    #goButton { background: var(--accent); color: #fff; border-color: var(--accent); }
+    #tabs { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: thin; }
+    .tab { display: flex; flex: 0 0 auto; max-width: min(230px, 65vw); gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--tab); }
+    .tab.selected { border-color: var(--accent); }
+    .tab-select { min-width: 0; overflow: hidden; text-overflow: ellipsis; border: 0; background: transparent; text-align: left; }
+    .tab-close { min-width: 34px; padding: 0 8px; border: 0; background: transparent; }
+    #newTabButton { flex: 0 0 auto; }
+    #viewport { position: relative; flex: 1 1 auto; min-height: 0; background: #fff; }
+    #viewport iframe { display: none; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+    #viewport iframe.selected { display: block; }
+    #status { flex: 0 0 auto; min-height: 30px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 640px) {
+      header { padding-inline: 6px; }
+      .toolbar { gap: 4px; }
+      button { min-height: 38px; padding-inline: 8px; font-size: 13px; }
+      #backButton, #forwardButton { padding-inline: 9px; }
+      #addressForm { gap: 4px; }
     }
   </style>
 </head>
 <body>
-  <div class="bar">
-    <button id="backBtn" type="button">Back</button>
-    <button id="fwdBtn" type="button">Forward</button>
-    <button id="reloadBtn" type="button">Reload</button>
-    <input id="urlInput" type="text" placeholder="Enter URL or Settings://PERMISSIONS/ACCESS-TO-YOUR-COMPUTER" />
-    <button id="goBtn" type="button">Go</button>
-    <button id="lockdownBtn" type="button">Lockdown</button>
-    <button id="incognitoBtn" type="button">Incognito</button>
-    <button id="themeBtn" type="button">Light Mode</button>
-    <button id="settingsBtn" type="button">Settings</button>
-  </div>
-
-  <div class="status-row">
-    <div id="statusText" class="status">Ready</div>
-    <div class="badges">
-      <span class="pill webgl">WebGL Active</span>
-      <span class="pill">Chromium UA</span>
+  <header>
+    <div class="toolbar" aria-label="Browser controls">
+      <button id="backButton" type="button" aria-label="Go back" title="Back">&#8592;</button>
+      <button id="forwardButton" type="button" aria-label="Go forward" title="Forward">&#8594;</button>
+      <button id="reloadButton" type="button" aria-label="Reload page" title="Reload">&#8635;</button>
+      <form id="addressForm" role="search">
+        <input id="addressInput" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" aria-label="Address or search" placeholder="Search or enter website address">
+        <button id="goButton" type="submit">Go</button>
+      </form>
+      <button id="themeButton" type="button" aria-label="Toggle color theme" title="Toggle theme">Theme</button>
     </div>
-  </div>
-
-  <div id="overlay" class="overlay">
-    <div id="computerAccessPanel" class="dialog" style="display:none;">
-      <div class="win-header">
-        <div class="computer-icon-wrap" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-            <path d="M8 21h8M12 17v4"></path>
-          </svg>
-          <div class="hand-badge" title="AI Computer Control Permission">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff">
-              <path d="M9 11V4a1.5 1.5 0 0 1 3 0v5h1V3.5a1.5 1.5 0 0 1 3 0V9h1V5.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-2.5a5.5 5.5 0 0 1-4.8-2.8L5.2 12.7a1.5 1.5 0 0 1 2.5-1.6L9 12.5V11z"/>
-            </svg>
-          </div>
-        </div>
-        <div>
-          <h2>Allow AI to access your computer?</h2>
-          <div style="font-size:12px;color:var(--muted);">Settings://PERMISSIONS/ACCESS-TO-YOUR-COMPUTER</div>
-        </div>
-      </div>
-
-      <p>
-        This site or assistant is requesting permission to view your screen, move the cursor, and interact with windows on your computer. Only allow this for trusted sessions.
-      </p>
-
-      <div class="dialog-actions">
-        <button id="denyComputerBtn" type="button">Deny</button>
-        <button id="allowComputerBtn" class="primary" type="button">Allow Once</button>
-      </div>
-    </div>
-
-    <div id="myWebsitesPanel" class="dialog" style="display:none;">
-      <div class="win-header" style="justify-content:space-between;">
-        <div>
-          <h2>Settings &rarr; Developer options &rarr; My websites</h2>
-          <div style="font-size:12px;color:var(--muted);">Verify domain ownership to mark sites as yours</div>
-        </div>
-        <button id="openComputerPromptBtn" type="button">Computer Access</button>
-      </div>
-
-      <div class="field-group">
-        <label for="domainInput" style="font-size:12px;color:var(--muted);">Website Domain</label>
-        <input id="domainInput" type="text" placeholder="example.com" />
-      </div>
-
-      <div class="field-group">
-        <label for="verifyMethod" style="font-size:12px;color:var(--muted);">Verification Method</label>
-        <select id="verifyMethod">
-          <option value="meta">HTML meta tag</option>
-          <option value="dns">DNS TXT record</option>
-        </select>
-      </div>
-
-      <div class="field-group">
-        <span style="font-size:12px;color:var(--muted);">Verification Snippet</span>
-        <div id="tokenPreview" class="token-box">&lt;meta name="rp-site-verification" content="rp-verify-849201" /&gt;</div>
-      </div>
-
-      <div class="dialog-actions">
-        <button id="closeOverlayBtn" type="button">Close</button>
-        <button id="verifySiteBtn" class="primary" type="button">Verify Ownership</button>
-      </div>
-
-      <div id="verifiedList" class="verified-list"></div>
-    </div>
-  </div>
+    <div id="tabs" role="tablist" aria-label="Browser tabs"></div>
+  </header>
+  <main id="viewport" aria-label="Web page viewport"></main>
+  <div id="status" role="status" aria-live="polite">Ready</div>
 
   <script>
-    const htmlEl = document.documentElement;
-    const urlInput = document.getElementById('urlInput');
-    const statusText = document.getElementById('statusText');
-    const incognitoBtn = document.getElementById('incognitoBtn');
-    const lockdownBtn = document.getElementById('lockdownBtn');
-    const themeBtn = document.getElementById('themeBtn');
-    const overlay = document.getElementById('overlay');
-    const computerAccessPanel = document.getElementById('computerAccessPanel');
-    const myWebsitesPanel = document.getElementById('myWebsitesPanel');
-    const verifyMethod = document.getElementById('verifyMethod');
-    const tokenPreview = document.getElementById('tokenPreview');
-    const domainInput = document.getElementById('domainInput');
-    const verifiedList = document.getElementById('verifiedList');
+    const homeUrl = 'https://example.com';
+    const tabsElement = document.getElementById('tabs');
+    const viewport = document.getElementById('viewport');
+    const addressInput = document.getElementById('addressInput');
+    const status = document.getElementById('status');
+    const backButton = document.getElementById('backButton');
+    const forwardButton = document.getElementById('forwardButton');
+    const tabs = [];
+    let selectedTabId = null;
+    let nextTabId = 1;
 
-    let currentTheme = 'dark';
-    const verificationToken = 'rp-verify-' + Math.floor(100000 + Math.random() * 900000);
+    function setStatus(message) {
+      status.textContent = message;
+    }
 
-    function updateTokenPreview() {
-      if (verifyMethod.value === 'dns') {
-        tokenPreview.textContent = `TXT @ "${verificationToken}"`;
+    function normalizeAddress(value) {
+      const input = value.trim();
+      if (!input) return null;
+      const candidate = /\s/.test(input) ? `https://www.google.com/search?q=${encodeURIComponent(input)}` : (/^[a-z][a-z\d+.-]*:\/\//i.test(input) ? input : `https://${input}`);
+      const url = new URL(candidate);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        throw new Error('Only http and https addresses are supported.');
+      }
+      return url.href;
+    }
+
+    function currentTab() {
+      return tabs.find((tab) => tab.id === selectedTabId) || null;
+    }
+
+    function renderTabs() {
+      tabsElement.replaceChildren();
+      for (const [index, tab] of tabs.entries()) {
+        const container = document.createElement('div');
+        container.className = `tab${tab.id === selectedTabId ? ' selected' : ''}`;
+        const select = document.createElement('button');
+        select.type = 'button';
+        select.className = 'tab-select';
+        select.setAttribute('role', 'tab');
+        select.setAttribute('aria-selected', String(tab.id === selectedTabId));
+        select.textContent = tab.title || `Tab ${index + 1}`;
+        select.addEventListener('click', () => selectTab(tab.id));
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'tab-close';
+        close.setAttribute('aria-label', `Close ${tab.title || `tab ${index + 1}`}`);
+        close.textContent = '×';
+        close.addEventListener('click', () => closeTab(tab.id));
+        container.append(select, close);
+        tabsElement.append(container);
+      }
+      const add = document.createElement('button');
+      add.id = 'newTabButton';
+      add.type = 'button';
+      add.setAttribute('aria-label', 'Open new tab');
+      add.title = 'New tab';
+      add.textContent = '+';
+      add.addEventListener('click', () => createTab());
+      tabsElement.append(add);
+    }
+
+    function updateControls() {
+      const tab = currentTab();
+      const canGoBack = Boolean(tab && tab.historyIndex > 0);
+      const canGoForward = Boolean(tab && tab.historyIndex < tab.history.length - 1);
+      backButton.disabled = !canGoBack;
+      forwardButton.disabled = !canGoForward;
+      addressInput.value = tab ? tab.history[tab.historyIndex] || '' : '';
+      for (const item of tabs) item.frame.classList.toggle('selected', item.id === selectedTabId);
+    }
+
+    function selectTab(id) {
+      selectedTabId = id;
+      const tab = currentTab();
+      if (!tab) return;
+      renderTabs();
+      updateControls();
+      setStatus(tab.history[tab.historyIndex] ? `Open: ${tab.history[tab.historyIndex]}` : 'New tab');
+    }
+
+    function navigate(tab, address, replace = false) {
+      if (replace && tab.historyIndex >= 0) {
+        tab.history[tab.historyIndex] = address;
       } else {
-        tokenPreview.textContent = `<meta name="rp-site-verification" content="${verificationToken}" />`;
+        tab.history.splice(tab.historyIndex + 1);
+        tab.history.push(address);
+        tab.historyIndex = tab.history.length - 1;
+      }
+      const host = new URL(address).hostname;
+      tab.title = host || 'New tab';
+      tab.frame.src = address;
+      if (tab.id === selectedTabId) {
+        renderTabs();
+        updateControls();
+        setStatus(`Loading: ${address}`);
       }
     }
-    updateTokenPreview();
-    verifyMethod.addEventListener('change', updateTokenPreview);
 
-    function openOverlay(panelName) {
-      overlay.classList.add('open');
-      computerAccessPanel.style.display = panelName === 'computer-access' ? 'block' : 'none';
-      myWebsitesPanel.style.display = panelName === 'my-websites' ? 'block' : 'none';
-      window.browserAPI.setOverlayOpen(true);
-    }
-
-    function closeOverlay() {
-      overlay.classList.remove('open');
-      computerAccessPanel.style.display = 'none';
-      myWebsitesPanel.style.display = 'none';
-      window.browserAPI.setOverlayOpen(false);
-    }
-
-    function go() {
-      closeOverlay();
-      window.browserAPI.navigate(urlInput.value);
-    }
-
-    document.getElementById('goBtn').addEventListener('click', go);
-    urlInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') go();
-    });
-    document.getElementById('backBtn').addEventListener('click', () => { closeOverlay(); window.browserAPI.goBack(); });
-    document.getElementById('fwdBtn').addEventListener('click', () => { closeOverlay(); window.browserAPI.goForward(); });
-    document.getElementById('reloadBtn').addEventListener('click', () => { closeOverlay(); window.browserAPI.reload(); });
-    document.getElementById('lockdownBtn').addEventListener('click', () => window.browserAPI.toggleLockdown());
-    document.getElementById('incognitoBtn').addEventListener('click', () => window.browserAPI.toggleIncognito());
-    document.getElementById('settingsBtn').addEventListener('click', () => openOverlay('my-websites'));
-    document.getElementById('openComputerPromptBtn').addEventListener('click', () => openOverlay('computer-access'));
-    document.getElementById('closeOverlayBtn').addEventListener('click', closeOverlay);
-
-    document.getElementById('denyComputerBtn').addEventListener('click', () => {
-      statusText.textContent = 'Computer access denied.';
-      closeOverlay();
-    });
-
-    document.getElementById('allowComputerBtn').addEventListener('click', () => {
-      statusText.textContent = 'Computer access allowed for this session.';
-      closeOverlay();
-    });
-
-    document.getElementById('verifySiteBtn').addEventListener('click', () => {
-      window.browserAPI.verifyWebsite({
-        domain: domainInput.value,
-        method: verifyMethod.value,
-        token: verificationToken
-      });
-      domainInput.value = '';
-    });
-
-    themeBtn.addEventListener('click', () => {
-      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      htmlEl.setAttribute('data-theme', currentTheme);
-      themeBtn.textContent = currentTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
-      window.browserAPI.setTheme(currentTheme);
-    });
-
-    window.browserAPI.onOpenPanel((panel) => openOverlay(panel));
-
-    window.browserAPI.onStatus((data) => {
-      if (data.type === 'url') {
-        urlInput.value = data.url;
-        statusText.textContent = `Loaded: ${data.url}`;
-      } else if (data.type === 'incognito') {
-        incognitoBtn.classList.toggle('active-incognito', Boolean(data.incognito));
-        document.body.classList.toggle('incognito-active', Boolean(data.incognito));
-        statusText.textContent = data.message;
-      } else if (data.type === 'lockdown') {
-        lockdownBtn.classList.toggle('active-lockdown', Boolean(data.lockdown));
-        statusText.textContent = data.message;
-      } else {
-        statusText.textContent = data.message;
+    function openAddress(value) {
+      let address;
+      try {
+        address = normalizeAddress(value);
+      } catch (error) {
+        setStatus(error.message);
+        return;
       }
-    });
+      if (!address) return;
+      const tab = currentTab();
+      if (tab) navigate(tab, address);
+    }
 
-    window.browserAPI.onState((state) => {
-      lockdownBtn.classList.toggle('active-lockdown', Boolean(state.lockdown));
-      incognitoBtn.classList.toggle('active-incognito', Boolean(state.incognito));
-      document.body.classList.toggle('incognito-active', Boolean(state.incognito));
-
-      verifiedList.innerHTML = '';
-      (state.verifiedWebsites || []).forEach((site) => {
-        const row = document.createElement('div');
-        row.className = 'verified-item';
-        row.innerHTML = `<span><strong>${site.domain}</strong> (${site.method})</span><span class="verified-tag">Owned &amp; Verified</span>`;
-        verifiedList.appendChild(row);
+    function createTab(address = '') {
+      const id = nextTabId++;
+      const frame = document.createElement('iframe');
+      frame.title = `Browser tab ${id}`;
+      frame.referrerPolicy = 'no-referrer';
+      frame.addEventListener('load', () => {
+        const tab = tabs.find((item) => item.id === id);
+        if (tab && tab.id === selectedTabId) setStatus(`Open: ${tab.history[tab.historyIndex]}`);
       });
+      viewport.append(frame);
+      tabs.push({ id, frame, history: [], historyIndex: -1, title: 'New tab' });
+      selectTab(id);
+      if (address) navigate(currentTab(), address);
+    }
+
+    function closeTab(id) {
+      const index = tabs.findIndex((tab) => tab.id === id);
+      if (index < 0) return;
+      const [tab] = tabs.splice(index, 1);
+      tab.frame.remove();
+      if (selectedTabId === id) {
+        if (!tabs.length) {
+          createTab();
+          return;
+        }
+        selectTab(tabs[Math.max(0, index - 1)].id);
+      } else {
+        renderTabs();
+      }
+    }
+
+    document.getElementById('addressForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      openAddress(addressInput.value);
     });
+    backButton.addEventListener('click', () => {
+      const tab = currentTab();
+      if (!tab || tab.historyIndex <= 0) return;
+      tab.historyIndex -= 1;
+      tab.frame.src = tab.history[tab.historyIndex];
+      updateControls();
+      setStatus(`Loading: ${tab.history[tab.historyIndex]}`);
+    });
+    forwardButton.addEventListener('click', () => {
+      const tab = currentTab();
+      if (!tab || tab.historyIndex >= tab.history.length - 1) return;
+      tab.historyIndex += 1;
+      tab.frame.src = tab.history[tab.historyIndex];
+      updateControls();
+      setStatus(`Loading: ${tab.history[tab.historyIndex]}`);
+    });
+    document.getElementById('reloadButton').addEventListener('click', () => {
+      const tab = currentTab();
+      if (!tab || tab.historyIndex < 0) return;
+      tab.frame.src = tab.history[tab.historyIndex];
+      setStatus(`Reloading: ${tab.history[tab.historyIndex]}`);
+    });
+    document.getElementById('themeButton').addEventListener('click', () => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem('browser-theme', theme);
+    });
+
+    const savedTheme = localStorage.getItem('browser-theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+    createTab(homeUrl);
   </script>
 </body>
 </html>

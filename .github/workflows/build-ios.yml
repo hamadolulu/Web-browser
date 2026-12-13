@@ -1,0 +1,55 @@
+name: Build iOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies and iOS platform
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false @capacitor/ios@^9.2.0
+
+      - name: Add and sync Capacitor iOS project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+
+      # This unsigned archive validates the iOS app build without Apple signing credentials.
+      # For device/TestFlight IPA export, add Apple signing certificate and provisioning-profile
+      # secrets, install them on the runner, and use xcodebuild -exportArchive with an
+      # ExportOptions.plist after this archive step.
+      - name: Build unsigned iOS archive
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -archivePath "$RUNNER_TEMP/WebBrowser.xcarchive" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Explain signing requirements
+        run: |
+          {
+            echo '### iOS signing'
+            echo 'This workflow builds an unsigned iOS archive. Device installation and TestFlight `.ipa` export require Apple signing credentials and a provisioning profile. Add those as repository secrets, install them on the runner, then export the archive with `xcodebuild -exportArchive` and a configured `ExportOptions.plist`.'
+          } >> "$GITHUB_STEP_SUMMARY"
