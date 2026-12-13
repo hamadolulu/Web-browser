@@ -14,13 +14,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Install Capacitor & Generate Android Project
         run: |
@@ -31,10 +31,9 @@ jobs:
       - name: Enable Multi-Window & TV Support
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          # Allow resizable desktop windows on Googlebooks, Chromebooks, and tablets
+          # Allow resizable desktop windows on Googlebooks, Chromebooks, tablets, and phones.
           sed -i 's/<application/<application android:resizeableActivity="true"/' "$MANIFEST"
-          # Mark touchscreen as optional so Android TV devices can install the APK
-          sed -i 's/<manifest/<manifest xmlns:tools="http:\/\/schemas.android.com\/tools"/' "$MANIFEST"
+          # Mark touchscreen as optional so Android TV devices can install the APK.
           sed -i 's/<application/<uses-feature android:name="android.hardware.touchscreen" android:required="false" \/>\n    <application/' "$MANIFEST"
 
       - name: Build Universal APK
