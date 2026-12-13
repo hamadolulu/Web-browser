@@ -1,0 +1,6 @@
+{
+  "appId": "com.randomprojects.newestwebbrowser",
+  "appName": "The Newest Web Browser",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
