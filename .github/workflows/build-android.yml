@@ -1,0 +1,51 @@
+name: Build Android & Googlebook APK
+
+on:
+  workflow_dispatch: # Run manually from the Actions tab
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor & Generate Android Project
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android
+          npx cap sync android
+
+      - name: Enable Multi-Window & TV Support
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          # Allow resizable desktop windows on Googlebooks, Chromebooks, and tablets
+          sed -i 's/<application/<application android:resizeableActivity="true"/' "$MANIFEST"
+          # Mark touchscreen as optional so Android TV devices can install the APK
+          sed -i 's/<manifest/<manifest xmlns:tools="http:\/\/schemas.android.com\/tools"/' "$MANIFEST"
+          sed -i 's/<application/<uses-feature android:name="android.hardware.touchscreen" android:required="false" \/>\n    <application/' "$MANIFEST"
+
+      - name: Build Universal APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-googlebook-browser-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
